@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CristalPC — какие игры потянет мой ПК?</title>
+  <style>
+    :root {
+      --bg: #050a0f;
+      --panel: rgba(8, 20, 18, .85);
+      --panel-2: rgba(12, 28, 25, .88);
+      --text: #d4e4dc;
+      --muted: #5a8a78;
+      --primary: #2dd4a8;
+      --secondary: #1a7a6a;
+      --accent: #8b5cf6;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --border: rgba(45,212,168,.12);
+      --shadow: 0 20px 60px rgba(0,0,0,.5);
+      --moon: #e0f2fe;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      opacity: 0;
+      animation: pageFadeIn .8s ease forwards;
+    }
+    @keyframes pageFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Ночное небо с градиентом */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(16,64,48,.25) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(30,58,95,.2) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 100%, rgba(8,40,32,.3) 0%, transparent 50%),
+        linear-gradient(180deg, #030710 0%, #050d14 40%, #0a1a15 100%);
+      z-index: -2;
+    }
+
+    /* Лунный свет */
+    body::after {
+      content: "";
+      position: fixed;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(224,242,254,.08) 0%, rgba(139,92,246,.04) 30%, transparent 70%);
+      filter: blur(60px);
+      top: 5%;
+      right: 10%;
+      z-index: -1;
+      animation: moonFloat 12s ease-in-out infinite alternate;
+    }
+    @keyframes moonFloat {
+      to { transform: translate(-20px, 15px); }
+    }
+
+    @keyframes float {
+      to { transform: translate3d(30px, -35px, 0) scale(1.15); }
+    }
+
+    .container { width: min(1160px, calc(100% - 32px)); margin: auto; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      background: rgba(8,11,24,.68);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .nav {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      letter-spacing: -.04em;
+      font-size: 1.25rem;
+    }
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      box-shadow: 0 0 28px rgba(45,212,168,.3);
+    }
+    nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: .94rem; }
+    nav a:hover { color: var(--primary); }
+
+    .hero {
+      padding: 76px 0 56px;
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      align-items: center;
+      gap: 54px;
+      animation: heroFadeIn 1s ease both;
+    }
+    @keyframes heroFadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero > div:first-child { animation: heroTextIn .8s ease both .2s; }
+    @keyframes heroTextIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .eyebrow {
+      display: inline-flex;
+      padding: 8px 12px;
+      border: 1px solid rgba(45,212,168,.25);
+      background: rgba(45,212,168,.08);
+      color: #6ee7c0;
+      border-radius: 999px;
+      font-size: .8rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(45,212,168,.06);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .user-profile:hover {
+      background: rgba(45,212,168,.12);
+      border-color: var(--primary);
+    }
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: grid;
+      place-items: center;
+      font-size: .9rem;
+      font-weight: 900;
+      color: #0a1a14;
+    }
+    .user-info {
+      display: flex;
+      flex-direction: column;
+    }
+    .user-name {
+      font-size: .85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .user-level {
+      font-size: .7rem;
+      color: var(--muted);
+    }
+    h1 {
+      font-size: clamp(2.5rem, 6vw, 5.5rem);
+      line-height: .95;
+      letter-spacing: -.075em;
+      max-width: 720px;
+      margin: 20px 0;
+    }
+    h1 span {
+      background: linear-gradient(100deg, #e0f2fe, #6ee7c0 44%, #34d399);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .hero p { color: var(--muted); line-height: 1.7; max-width: 610px; font-size: 1.05rem; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+
+    button, select, input {
+      font: inherit;
+    }
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border-radius: 14px;
+      color: white;
+      font-weight: 800;
+      transition: transform .2s, box-shadow .2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0) scale(.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--secondary), #1a9a7a);
+      box-shadow: 0 10px 28px rgba(45,212,168,.2);
+    }
+    .btn-primary:hover { box-shadow: 0 14px 35px rgba(45,212,168,.35); }
+    .btn-secondary {
+      color: var(--text);
+      background: rgba(45,212,168,.06);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: rgba(45,212,168,.12);
+      border-color: rgba(45,212,168,.25);
+    }
+
+    .hero-card {
+      min-height: 350px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background:
+        linear-gradient(145deg, rgba(45,212,168,.08), transparent 50%),
+        linear-gradient(180deg, rgba(45,212,168,.04), rgba(45,212,168,.01)),
+        var(--panel);
+      box-shadow: var(--shadow);
+      padding: 25px;
+      animation: cardIn .7s ease both;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+    .leaderboard {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(45,212,168,.04);
+      border: 1px solid var(--border);
+    }
+    .leaderboard h3 {
+      font-size: .9rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--primary);
+    }
+    .leader-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(45,212,168,.06);
+    }
+    .leader-item:last-child { border-bottom: none; }
+    .leader-rank {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: .7rem;
+      font-weight: 900;
+      background: rgba(45,212,168,.1);
+      color: var(--primary);
+    }
+    .leader-rank.gold { background: #fbbf24; color: #000; }
+    .leader-rank.silver { background: #9ca3af; color: #000; }
+    .leader-rank.bronze { background: #d97706; color: #000; }
+    .leader-info { flex: 1; }
+    .leader-name { font-size: .85rem; font-weight: 700; }
+    .leader-score { font-size: .75rem; color: var(--muted); }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(18px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .orb {
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      right: -50px;
+      top: -60px;
+      background: radial-gradient(circle at 30% 30%, rgba(45,212,168,.3), rgba(26,122,106,.15) 40%, transparent 70%);
+      filter: blur(2px);
+      opacity: .7;
+      animation: pulse 4s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      50% { transform: scale(1.1); opacity: .75; }
+    }
+    .pc-top { position: relative; display: flex; justify-content: space-between; align-items: center; }
+    .pc-top small { color: #a9b1d6; }
+    .score {
+      position: relative;
+      margin-top: 30px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .ring {
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--primary) 0 81%, rgba(45,212,168,.08) 81% 100%);
+      position: relative;
+    }
+    .ring::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      background: #0a1a14;
+      border-radius: inherit;
+    }
+    .ring strong { position: relative; z-index: 1; font-size: 2rem; }
+    .score h3 { margin: 0 0 8px; }
+    .score p { margin: 0; color: var(--muted); line-height: 1.5; }
+    .mini-bars { margin-top: 26px; display: grid; gap: 14px; }
+    .bar-row { display: grid; grid-template-columns: 90px 1fr 44px; gap: 10px; align-items: center; color: var(--muted); font-size: .84rem; }
+    .bar { height: 8px; background: rgba(45,212,168,.08); border-radius: 20px; overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--secondary), var(--primary)); }
+
+    .section { padding: 32px 0 74px; animation: sectionIn .7s ease both; }
+    @keyframes sectionIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .section-title { display: flex; justify-content: space-between; gap: 20px; align-items: end; margin-bottom: 18px; }
+    h2 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.6rem); letter-spacing: -.05em; }
+    .muted { color: var(--muted); }
+
+    .form-panel, .results-panel {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      border-radius: 24px;
+      padding: 24px;
+      animation: panelIn .6s ease both;
+    }
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(15px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    label { display: grid; gap: 8px; color: var(--muted); font-size: .9rem; font-weight: 700; }
+    .mode-btn.active {
+      background: var(--primary) !important;
+      color: #0a1a14 !important;
+    }
+    .mode-btn:hover:not(.active) {
+      background: rgba(45,212,168,.15) !important;
+    }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: rgba(45,212,168,.04);
+      outline: none;
+      font: inherit;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(45,212,168,.1); }
+    option { background: #0a1a14; color: #fff; }
+    .form-footer { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .hint { color: var(--muted); font-size: .84rem; }
+
+    .results { display: none; margin-top: 24px; }
+    .results.show { display: block; animation: cardIn .45s ease both; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 300px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: rgba(45,212,168,.04);
+      outline: none;
+      font: inherit;
+      font-size: .85rem;
+      transition: all .2s;
+    }
+    .search-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(45,212,168,.1); }
+    .search-box input::placeholder { color: var(--muted); }
+    .search-box .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: .9rem;
+      opacity: .5;
+    }
+    .share-btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(45,212,168,.06);
+      color: var(--muted);
+      cursor: pointer;
+      font: inherit;
+      font-size: .8rem;
+      font-weight: 700;
+      transition: all .2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .share-btn:hover {
+      background: rgba(45,212,168,.15);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(45,212,168,.04);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .filter:hover {
+      background: rgba(45,212,168,.12);
+      border-color: rgba(45,212,168,.3);
+    }
+    .filter.active { color: #0a1a14; background: var(--primary); border-color: var(--primary); }
+    .game-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .game-card {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--panel-2);
+      opacity: 0;
+      animation: cardSlideIn .4s ease forwards;
+      animation-delay: calc(var(--i, 0) * 0.04s);
+      will-change: transform, opacity;
+      transform: translateZ(0);
+    }
+    @keyframes cardSlideIn {
+      from { opacity: 0; transform: translateY(20px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .game-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: var(--primary);
+      box-shadow: 0 16px 32px rgba(0,0,0,.3), 0 0 20px rgba(45,212,168,.1);
+    }
+    .cover {
+      height: 160px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+    }
+    .cover::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 20%, rgba(0,0,0,.75) 100%);
+      z-index: 1;
+    }
+    .cover .game-title {
+      position: relative;
+      z-index: 3;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: -.02em;
+      text-shadow: 0 2px 12px rgba(0,0,0,.6);
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+    .cover .game-genre {
+      position: relative;
+      z-index: 3;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(45,212,168,.2);
+      font-size: .7rem;
+      font-weight: 800;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      width: fit-content;
+      border: 1px solid rgba(45,212,168,.2);
+      transition: background .2s, border-color .2s;
+    }
+    .game-card:hover .cover .game-genre {
+      background: rgba(45,212,168,.3);
+      border-color: rgba(45,212,168,.4);
+    }
+    .cover .game-rating {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(0,0,0,.6);
+      backdrop-filter: blur(8px);
+      font-size: .75rem;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+    .cover .favorite-btn {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 5;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0,0,0,.5);
+      backdrop-filter: blur(8px);
+      color: white;
+      font-size: .9rem;
+      cursor: pointer;
+      transition: all .2s;
+      display: grid;
+      place-items: center;
+    }
+    .cover .favorite-btn:hover {
+      background: rgba(45,212,168,.3);
+      transform: scale(1.1);
+    }
+    .cover .favorite-btn.active {
+      background: rgba(45,212,168,.4);
+      color: var(--primary);
+    }
+    .game-info { padding: 16px; }
+    .game-info h3 { margin: 0 0 6px; }
+    .game-info p { margin: 0 0 14px; color: var(--muted); font-size: .86rem; }
+    .game-meta { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .game-rating-bar { margin-top: 10px; padding: 10px; border-radius: 10px; background: rgba(45,212,168,.04); border: 1px solid var(--border); }
+    .status { font-size: .78rem; font-weight: 900; }
+    .status::before {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .status.good { color: var(--green); }
+    .status.good::before { background: var(--green); }
+    .status.mid { color: var(--yellow); }
+    .status.mid::before { background: var(--yellow); }
+    .status.bad { color: var(--red); }
+    .status.bad::before { background: var(--red); }
+    .fps { color: var(--text); font-weight: 900; }
+    .game-card:hover .fps { color: var(--primary); }
+    .empty { text-align: center; color: var(--muted); padding: 35px 10px; grid-column: 1/-1; }
+
+    footer { border-top: 1px solid rgba(255,255,255,.08); padding: 26px 0 42px; color: var(--muted); font-size: .88rem; }
+    .toast {
+      position: fixed; right: 18px; bottom: 18px; max-width: 340px;
+      padding: 14px 16px; border: 1px solid rgba(45,227,138,.35);
+      background: rgba(14, 39, 41, .9); color: white; border-radius: 14px;
+      transform: translateY(30px); opacity: 0; pointer-events: none;
+      transition: .3s; z-index: 50;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ─── Sound Control ─── */
+    .sound-control {
+      position: fixed;
+      bottom: 20px;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: all .3s;
+      user-select: none;
+    }
+    .sound-control:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 20px rgba(45,212,168,.1);
+    }
+    .sound-icon {
+      font-size: 1.2rem;
+      transition: transform .3s;
+    }
+    .sound-control:hover .sound-icon { transform: scale(1.1); }
+    .sound-label {
+      font-size: .75rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .sound-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 16px;
+    }
+    .sound-bar {
+      width: 3px;
+      background: var(--primary);
+      border-radius: 2px;
+      transition: height .3s;
+    }
+    .sound-control.playing .sound-bar { animation: soundWave 1s ease-in-out infinite; }
+    .sound-bar:nth-child(1) { height: 6px; animation-delay: 0s; }
+    .sound-bar:nth-child(2) { height: 10px; animation-delay: .15s; }
+    .sound-bar:nth-child(3) { height: 14px; animation-delay: .3s; }
+    .sound-bar:nth-child(4) { height: 8px; animation-delay: .45s; }
+    @keyframes soundWave {
+      0%, 100% { transform: scaleY(.4); }
+      50% { transform: scaleY(1); }
+    }
+    .sound-control:not(.playing) .sound-bar { animation: none; height: 3px !important; }
+    #soundControl { left: 20px; }
+    #musicControl { right: 20px; }
+
+    /* ─── Fireflies ─── */
+    .fireflies {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      overflow: hidden;
+    }
+    .firefly {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--primary);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--primary), 0 0 20px rgba(45,212,168,.3);
+      animation: fireflyFloat linear infinite;
+    }
+    .firefly:nth-child(1) { left: 15%; animation-duration: 18s; animation-delay: 0s; }
+    .firefly:nth-child(2) { left: 35%; animation-duration: 22s; animation-delay: 3s; }
+    .firefly:nth-child(3) { left: 55%; animation-duration: 16s; animation-delay: 6s; }
+    .firefly:nth-child(4) { left: 75%; animation-duration: 20s; animation-delay: 2s; }
+    .firefly:nth-child(5) { left: 25%; animation-duration: 24s; animation-delay: 5s; }
+    .firefly:nth-child(6) { left: 65%; animation-duration: 19s; animation-delay: 8s; }
+    .firefly:nth-child(7) { left: 45%; animation-duration: 21s; animation-delay: 1s; }
+    .firefly:nth-child(8) { left: 85%; animation-duration: 17s; animation-delay: 4s; }
+    @keyframes fireflyFloat {
+      0% { transform: translate(0, 0) scale(0); opacity: 0; }
+      10% { opacity: 1; transform: translate(20px, -40px) scale(1); }
+      30% { transform: translate(-30px, -80px) scale(.8); }
+      50% { transform: translate(40px, -120px) scale(1.1); opacity: .8; }
+      70% { transform: translate(-20px, -160px) scale(.7); }
+      90% { opacity: .3; }
+      100% { transform: translate(10px, -200px) scale(0); opacity: 0; }
+    }
+
+    /* ─── Loading Overlay ─── */
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      place-items: center;
+      background: rgba(3,7,16,.96);
+      backdrop-filter: blur(16px);
+    }
+    .loader-overlay.show { display: grid; }
+    .loader-box {
+      width: min(560px, 92vw);
+      text-align: center;
+    }
+
+    /* ─── Decoding Title ─── */
+    .decode-title {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: .04em;
+      margin-bottom: 12px;
+      min-height: 1.4em;
+      background: linear-gradient(100deg, #e0f2fe, #6ee7c0 44%, #34d399);
+      -webkit-background-clip: text;
+      color: transparent;
+      position: relative;
+    }
+    .decode-title .glitch {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(100deg, #e0f2fe, #6ee7c0 44%, #34d399);
+      -webkit-background-clip: text;
+      color: transparent;
+      opacity: 0;
+      animation: glitchFlash .15s steps(2) infinite;
+    }
+    @keyframes glitchFlash {
+      0%, 100% { opacity: 0; transform: translate(0); }
+      50% { opacity: .15; transform: translate(-2px, 1px); }
+    }
+
+    /* ─── PC Specs Display ─── */
+    .pc-specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 20px 0;
+      text-align: left;
+    }
+    .spec-item {
+      background: rgba(45,212,168,.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all .5s ease;
+    }
+    .spec-item.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .spec-label {
+      font-size: .65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .spec-value {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--primary);
+      font-family: 'Courier New', monospace;
+      min-height: 1.3em;
+    }
+    .spec-value .decode-char {
+      display: inline-block;
+      animation: charDecode .3s steps(1);
+    }
+    @keyframes charDecode {
+      0% { opacity: 0; transform: translateY(-8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Scanner Line ─── */
+    .scanner-line {
+      width: 80%;
+      max-width: 400px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--primary), transparent);
+      margin: 16px auto;
+      position: relative;
+      opacity: 0;
+      transition: opacity .5s;
+    }
+    .scanner-line.active {
+      opacity: 1;
+      animation: scanMove 2s ease-in-out infinite;
+    }
+    @keyframes scanMove {
+      0%, 100% { transform: translateX(-30%); }
+      50% { transform: translateX(30%); }
+    }
+    .scanner-line::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: -4px;
+      width: 10px;
+      height: 10px;
+      background: var(--primary);
+      border-radius: 50%;
+      box-shadow: 0 0 20px var(--primary);
+    }
+
+    /* ─── Progress Bar ─── */
+    .loader-bar-wrap {
+      height: 6px;
+      background: rgba(45,212,168,.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      opacity: 0;
+      transition: opacity .5s;
+    }
+    .loader-bar-wrap.show { opacity: 1; }
+    .loader-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--secondary), var(--primary));
+      border-radius: inherit;
+      transition: width .3s ease;
+      position: relative;
+      box-shadow: 0 0 12px var(--primary);
+    }
+    .loader-bar::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: -3px;
+      width: 12px;
+      height: 12px;
+      background: var(--primary);
+      border-radius: 50%;
+      box-shadow: 0 0 16px var(--primary);
+    }
+    .loader-percent {
+      color: var(--primary);
+      font-weight: 900;
+      font-size: .85rem;
+    }
+    .loader-lines {
+      margin-top: 20px;
+      display: grid;
+      gap: 6px;
+      text-align: left;
+    }
+    .loader-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .78rem;
+      color: var(--muted);
+      opacity: 0;
+      transform: translateX(-10px);
+      transition: all .4s ease;
+    }
+    .loader-line.done {
+      opacity: 1;
+      transform: translateX(0);
+      color: var(--green);
+    }
+    .loader-line .check {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: .55rem;
+      flex-shrink: 0;
+      transition: all .3s;
+    }
+    .loader-line.done .check {
+      border-color: var(--green);
+      background: var(--green);
+      color: #0a1a14;
+    }
+
+    @media (max-width: 850px) {
+      .hero { grid-template-columns: 1fr; padding-top: 48px; }
+      .game-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 580px) {
+      nav { display: none; }
+      .form-grid, .game-grid { grid-template-columns: 1fr; }
+      .hero-card { min-height: auto; }
+      .section-title { display: block; }
+      .section-title .muted { margin-top: 8px; display: block; }
+      h1 { font-size: 3.25rem; }
+    }
+  </style>
+</head>
+  <body>
+    <!-- Fireflies -->
+    <div class="fireflies">
+      <div class="firefly"></div>
+      <div class="firefly"></div>
+      <div class="firefly"></div>
+      <div class="firefly"></div>
+      <div class="firefly"></div>
+      <div class="firefly"></div>
+      <div class="firefly"></div>
+      <div class="firefly"></div>
+    </div>
+
+    <!-- Sound Control -->
+    <div class="sound-control" id="soundControl" title="Звуки ночного леса">
+      <span class="sound-icon">🌲</span>
+      <div class="sound-bars">
+        <div class="sound-bar"></div>
+        <div class="sound-bar"></div>
+        <div class="sound-bar"></div>
+        <div class="sound-bar"></div>
+      </div>
+      <span class="sound-label">Звуки леса</span>
+    </div>
+
+    <!-- Music Control -->
+    <div class="sound-control" id="musicControl" title="Фоновая музыка">
+      <span class="sound-icon">🎵</span>
+      <div class="sound-bars">
+        <div class="sound-bar"></div>
+        <div class="sound-bar"></div>
+        <div class="sound-bar"></div>
+        <div class="sound-bar"></div>
+      </div>
+      <span class="sound-label">Музыка</span>
+    </div>
+  <header>
+    <div class="container nav">
+      <div class="logo"><div class="logo-mark">🎮</div> CristalPC</div>
+      <nav>
+        <a href="#checker">Проверка ПК</a>
+        <a href="#games">Игры</a>
+      </nav>
+      <div class="user-profile" id="userProfile">
+        <div class="user-avatar">👤</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">Игрок</div>
+          <div class="user-level">Ур. 1 • Новичок</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="container hero">
+      <div>
+        <div class="eyebrow">Быстрая проверка совместимости</div>
+        <h1>Узнай, <span>какие игры</span> потянет твой ПК</h1>
+        <p>Введи характеристики компьютера, а CristalPC подберёт игры, которые запустятся комфортно, с примерным FPS и подходящими настройками графики.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#checker">Проверить мой ПК →</a>
+          <button class="btn btn-secondary" id="demoBtn">Заполнить пример</button>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="orb"></div>
+        <div class="pc-top"><strong>Анализ системы</strong><small>Демо-результат</small></div>
+        <div class="score">
+          <div class="ring"><strong>81%</strong></div>
+          <div><h3>Хорошая совместимость</h3><p>Твой компьютер сможет запустить большинство популярных игр.</p></div>
+        </div>
+        <div class="mini-bars">
+          <div class="bar-row"><span>Видеокарта</span><div class="bar"><i style="width:86%"></i></div><b>86%</b></div>
+          <div class="bar-row"><span>Процессор</span><div class="bar"><i style="width:78%"></i></div><b>78%</b></div>
+          <div class="bar-row"><span>ОЗУ</span><div class="bar"><i style="width:92%"></i></div><b>92%</b></div>
+        </div>
+        <div class="leaderboard">
+          <h3>🏆 Топ игроков</h3>
+          <div class="leader-item">
+            <div class="leader-rank gold">1</div>
+            <div class="user-avatar" style="width:28px;height:28px;font-size:.8rem;">🎮</div>
+            <div class="leader-info">
+              <div class="leader-name">ProGamer</div>
+              <div class="leader-score">15 игр • 4200 XP</div>
+            </div>
+          </div>
+          <div class="leader-item">
+            <div class="leader-rank silver">2</div>
+            <div class="user-avatar" style="width:28px;height:28px;font-size:.8rem;">🎯</div>
+            <div class="leader-info">
+              <div class="leader-name">GameMaster</div>
+              <div class="leader-score">12 игр • 3800 XP</div>
+            </div>
+          </div>
+          <div class="leader-item">
+            <div class="leader-rank bronze">3</div>
+            <div class="user-avatar" style="width:28px;height:28px;font-size:.8rem;">⚡</div>
+            <div class="leader-info">
+              <div class="leader-name">SpeedRunner</div>
+              <div class="leader-score">10 игр • 3200 XP</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container section" id="checker">
+      <div class="section-title">
+        <div><h2>Характеристики компьютера</h2><span class="muted">Впиши свои данные или выбери из списка — точная модель не обязательна.</span></div>
+      </div>
+
+      <div class="form-panel">
+        <!-- Mode Toggle -->
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <span style="font-size:.85rem;font-weight:700;color:var(--muted);">Режим ввода:</span>
+          <div style="display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:rgba(45,212,168,.04);">
+            <button class="mode-btn active" data-mode="select" style="padding:8px 16px;border:none;background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;font-size:.8rem;transition:all .2s;">📋 Из списка</button>
+            <button class="mode-btn" data-mode="custom" style="padding:8px 16px;border:none;background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;font-size:.8rem;transition:all .2s;">✏️ Свои данные</button>
+          </div>
+        </div>
+
+        <!-- Preset Mode -->
+        <div class="form-grid" id="selectMode">
+          <label>Процессор
+            <select id="cpu">
+              <optgroup label="Intel Core">
+                <option value="low">i3 (10-12 gen)</option>
+                <option value="mid" selected>i5 (10-13 gen)</option>
+                <option value="high">i7 (11-13 gen)</option>
+                <option value="ultra">i9 (11-13 gen)</option>
+              </optgroup>
+              <optgroup label="AMD Ryzen">
+                <option value="low">Ryzen 3 (3000-5000)</option>
+                <option value="mid">Ryzen 5 (3000-5000)</option>
+                <option value="high">Ryzen 7 (3000-5000)</option>
+                <option value="ultra">Ryzen 9 (3000-5000)</option>
+              </optgroup>
+            </select>
+          </label>
+          <label>Видеокарта
+            <select id="gpu">
+              <optgroup label="NVIDIA GeForce">
+                <option value="low">GTX 1050 / 1650</option>
+                <option value="mid" selected>GTX 1660 / RTX 3050</option>
+                <option value="high">RTX 3060 / 4060</option>
+                <option value="ultra">RTX 4070 / 4080 / 4090</option>
+              </optgroup>
+              <optgroup label="AMD Radeon">
+                <option value="low">RX 560 / 570</option>
+                <option value="mid">RX 580 / 6600</option>
+                <option value="high">RX 6600 XT / 7600</option>
+                <option value="ultra">RX 7800 XT / 7900 XT</option>
+              </optgroup>
+              <optgroup label="Встроенная графика">
+                <option value="low">Intel UHD / Iris Xe</option>
+                <option value="mid">AMD Radeon Graphics</option>
+              </optgroup>
+            </select>
+          </label>
+          <label>Оперативная память
+            <select id="ram">
+              <option value="8">8 ГБ</option>
+              <option value="16" selected>16 ГБ</option>
+              <option value="32">32 ГБ</option>
+              <option value="64">64 ГБ</option>
+            </select>
+          </label>
+          <label>Разрешение экрана
+            <select id="resolution">
+              <option value="1080" selected>1920×1080 Full HD</option>
+              <option value="1440">2560×1440 2K</option>
+              <option value="2160">3840×2160 4K</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Custom Mode -->
+        <div class="form-grid" id="customMode" style="display:none;">
+          <label>Процессор (напиши модель)
+            <input type="text" id="cpuCustom" placeholder="Например: i5-12400F, Ryzen 5 5600X" />
+          </label>
+          <label>Видеокарта (напиши модель)
+            <input type="text" id="gpuCustom" placeholder="Например: RTX 4060 Ti, RX 6700 XT" />
+          </label>
+          <label>Оперативная память (ГБ)
+            <input type="number" id="ramCustom" placeholder="16" value="16" min="4" max="128" />
+          </label>
+          <label>Разрешение экрана
+            <select id="resolutionCustom">
+              <option value="1080" selected>1920×1080 Full HD</option>
+              <option value="1440">2560×1440 2K</option>
+              <option value="2160">3840×2160 4K</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-footer">
+          <span class="hint">Данные не отправляются на сервер — всё работает локально.</span>
+          <button class="btn btn-primary" id="checkBtn">Показать подходящие игры ✨</button>
+        </div>
+      </div>
+
+      <div class="results" id="results">
+        <div class="results-panel">
+          <div class="toolbar">
+            <div style="flex:1;min-width:200px;">
+              <h2 id="resultTitle">Подходящие игры</h2>
+              <span class="muted" id="resultSubtitle"></span>
+            </div>
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="searchInput" placeholder="Поиск игры..." />
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="share-btn" id="shareBtn" title="Поделиться результатами">📋 Поделиться</button>
+              <div class="filters">
+                <button class="filter active" data-filter="all">Все</button>
+                <button class="filter" data-filter="good">Отлично</button>
+                <button class="filter" data-filter="mid">С настройками</button>
+              </div>
+            </div>
+          </div>
+          <div class="game-grid" id="gameGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container section" id="games">
+      <div class="section-title">
+        <div><h2>Как это работает</h2><span class="muted">Простой путь от характеристик до любимой игры.</span></div>
+      </div>
+      <div class="game-grid">
+        <div class="form-panel"><div style="font-size:2rem">⚙️</div><h3>1. Вводишь характеристики</h3><p class="muted">Выбери из списка или впиши свои модели процессора, видеокарты, ОЗУ и разрешения.</p></div>
+        <div class="form-panel"><div style="font-size:2rem">🧠</div><h3>2. Система сравнивает</h3><p class="muted">Приложение сопоставляет твой ПК с требованиями игр из базы.</p></div>
+        <div class="form-panel"><div style="font-size:2rem">🚀</div><h3>3. Получаешь результат</h3><p class="muted">Видишь примерный FPS, статус совместимости и рекомендации.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="container">© 2026 CristalPC · Демонстрационный прототип</div></footer>
+  <div class="toast" id="toast">Результаты обновлены — удачной игры!</div>
+
+  <!-- Loading Overlay -->
+  <div class="loader-overlay" id="loader">
+    <div class="loader-box">
+      <div class="decode-title" id="decodeTitle">CristalPC</div>
+      <div class="scanner-line" id="scannerLine"></div>
+      <div class="pc-specs" id="pcSpecs">
+        <div class="spec-item" id="specCpu">
+          <div class="spec-label">Процессор</div>
+          <div class="spec-value" id="specCpuVal"></div>
+        </div>
+        <div class="spec-item" id="specGpu">
+          <div class="spec-label">Видеокарта</div>
+          <div class="spec-value" id="specGpuVal"></div>
+        </div>
+        <div class="spec-item" id="specRam">
+          <div class="spec-label">Оперативная память</div>
+          <div class="spec-value" id="specRamVal"></div>
+        </div>
+        <div class="spec-item" id="specRes">
+          <div class="spec-label">Разрешение</div>
+          <div class="spec-value" id="specResVal"></div>
+        </div>
+      </div>
+      <div class="loader-bar-wrap" id="loaderBarWrap">
+        <div class="loader-bar" id="loaderBar"></div>
+      </div>
+      <div class="loader-percent" id="loaderPercent"></div>
+      <div class="loader-lines" id="loaderLines">
+        <div class="loader-line" data-step="1"><span class="check">✓</span> Чтение компонентов ПК</div>
+        <div class="loader-line" data-step="2"><span class="check">✓</span> Анализ видеокарты</div>
+        <div class="loader-line" data-step="3"><span class="check">✓</span> Анализ процессора</div>
+        <div class="loader-line" data-step="4"><span class="check">✓</span> Проверка оперативной памяти</div>
+        <div class="loader-line" data-step="5"><span class="check">✓</span> Сравнение с базой игр</div>
+        <div class="loader-line" data-step="6"><span class="check">✓</span> Расчёт производительности</div>
+        <div class="loader-line" data-step="7"><span class="check">✓</span> Формирование результатов</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const games = [
+      // ─── Лёгкие / Esports ───
+      { name: "Valorant", genre: "Шутер", min: 1, gpu: 1, cpu: 1, ram: 4, base: 210, color: "linear-gradient(135deg,#f43f5e,#7c3aed)", emoji: "🔫" },
+      { name: "CS2", genre: "Шутер", min: 1, gpu: 1, cpu: 2, ram: 8, base: 150, color: "linear-gradient(135deg,#f59e0b,#78716c)", emoji: "💥" },
+      { name: "League of Legends", genre: "MOBA", min: 1, gpu: 1, cpu: 1, ram: 4, base: 140, color: "linear-gradient(135deg,#0284c7,#06b6d4)", emoji: "⚔️" },
+      { name: "Minecraft", genre: "Песочница", min: 1, gpu: 1, cpu: 1, ram: 4, base: 180, color: "linear-gradient(135deg,#22c55e,#0ea5e9)", emoji: "⛏️" },
+      { name: "Roblox", genre: "Песочница", min: 1, gpu: 1, cpu: 1, ram: 4, base: 100, color: "linear-gradient(135deg,#64748b,#334155)", emoji: "🧱" },
+      { name: "Team Fortress 2", genre: "Шутер", min: 1, gpu: 1, cpu: 1, ram: 4, base: 120, color: "linear-gradient(135deg,#ef4444,#f97316)", emoji: "🎭" },
+      { name: "Dota 2", genre: "MOBA", min: 1, gpu: 1, cpu: 2, ram: 6, base: 110, color: "linear-gradient(135deg,#991b1b,#7f1d1d)", emoji: "🛡️" },
+      { name: "Rocket League", genre: "Гонки", min: 1, gpu: 1, cpu: 2, ram: 4, base: 130, color: "linear-gradient(135deg,#3b82f6,#8b5cf6)", emoji: "🚗" },
+
+      // ─── Средний уровень ───
+      { name: "GTA V", genre: "Экшен", min: 2, gpu: 2, cpu: 2, ram: 8, base: 90, color: "linear-gradient(135deg,#f97316,#ec4899)", emoji: "🚔" },
+      { name: "Fortnite", genre: "Королевская битва", min: 2, gpu: 2, cpu: 2, ram: 8, base: 120, color: "linear-gradient(135deg,#06b6d4,#8b5cf6)", emoji: "🏗️" },
+      { name: "Apex Legends", genre: "Шутер", min: 2, gpu: 2, cpu: 2, ram: 8, base: 85, color: "linear-gradient(135deg,#ef4444,#111827)", emoji: "🦸" },
+      { name: "Overwatch 2", genre: "Шутер", min: 2, gpu: 2, cpu: 2, ram: 8, base: 100, color: "linear-gradient(135deg,#f97316,#eab308)", emoji: "🦸‍♂️" },
+      { name: "Rust", genre: "Выживание", min: 2, gpu: 2, cpu: 2, ram: 12, base: 55, color: "linear-gradient(135deg,#78716c,#44403c)", emoji: "🪨" },
+      { name: "Fall Guys", genre: "Аркада", min: 1, gpu: 1, cpu: 2, ram: 4, base: 80, color: "linear-gradient(135deg,#ec4899,#a855f7)", emoji: "🫘" },
+      { name: "Among Us", genre: "Аркада", min: 1, gpu: 1, cpu: 1, ram: 2, base: 90, color: "linear-gradient(135deg,#ef4444,#22c55e)", emoji: "🚀" },
+      { name: "Stardew Valley", genre: "Симулятор", min: 1, gpu: 1, cpu: 1, ram: 2, base: 100, color: "linear-gradient(135deg,#84cc16,#facc15)", emoji: "🌾" },
+      { name: "Terraria", genre: "Песочница", min: 1, gpu: 1, cpu: 1, ram: 4, base: 95, color: "linear-gradient(135deg,#16a34a,#15803d)", emoji: "🌳" },
+      { name: "Dead by Daylight", genre: "Хоррор", min: 2, gpu: 2, cpu: 2, ram: 8, base: 70, color: "linear-gradient(135deg,#1c1917,#7f1d1d)", emoji: "🔪" },
+
+      // ─── Высокий уровень ───
+      { name: "The Witcher 3", genre: "RPG", min: 3, gpu: 2, cpu: 2, ram: 8, base: 75, color: "linear-gradient(135deg,#0f766e,#1e293b)", emoji: "⚔️" },
+      { name: "Elden Ring", genre: "RPG", min: 3, gpu: 3, cpu: 3, ram: 16, base: 60, color: "linear-gradient(135deg,#a16207,#365314)", emoji: "💍" },
+      { name: "God of War", genre: "Экшен", min: 3, gpu: 3, cpu: 3, ram: 12, base: 55, color: "linear-gradient(135deg,#1e3a5f,#7c3aed)", emoji: "🪓" },
+      { name: "Horizon Zero Dawn", genre: "RPG", min: 3, gpu: 3, cpu: 3, ram: 12, base: 50, color: "linear-gradient(135deg,#059669,#0284c7)", emoji: "🤖" },
+      { name: "Resident Evil Village", genre: "Хоррор", min: 3, gpu: 3, cpu: 3, ram: 8, base: 65, color: "linear-gradient(135deg,#1c1917,#450a0a)", emoji: "🧛" },
+      { name: "Monster Hunter: World", genre: "RPG", min: 3, gpu: 3, cpu: 3, ram: 8, base: 55, color: "linear-gradient(135deg,#b91c1c,#92400e)", emoji: "🐉" },
+      { name: "It Takes Two", genre: "Приключение", min: 2, gpu: 2, cpu: 2, ram: 8, base: 70, color: "linear-gradient(135deg,#f43f5e,#f97316)", emoji: "👫" },
+      { name: "Hades", genre: "Roguelike", min: 2, gpu: 2, cpu: 2, ram: 6, base: 90, color: "linear-gradient(135deg,#dc2626,#9a3412)", emoji: "🔥" },
+      { name: "Subnautica", genre: "Выживание", min: 2, gpu: 2, cpu: 2, ram: 8, base: 55, color: "linear-gradient(135deg,#0891b2,#0e7490)", emoji: "🐟" },
+      { name: "Satisfactory", genre: "Симулятор", min: 2, gpu: 2, cpu: 2, ram: 8, base: 50, color: "linear-gradient(135deg,#16a34a,#ca8a04)", emoji: "🏭" },
+
+      // ─── Тяжёлые / AAA ───
+      { name: "Cyberpunk 2077", genre: "RPG", min: 4, gpu: 3, cpu: 3, ram: 16, base: 65, color: "linear-gradient(135deg,#facc15,#db2777)", emoji: "🌆" },
+      { name: "Red Dead Redemption 2", genre: "Приключение", min: 4, gpu: 3, cpu: 3, ram: 16, base: 58, color: "linear-gradient(135deg,#92400e,#ef4444)", emoji: "🤠" },
+      { name: "Microsoft Flight Simulator", genre: "Симулятор", min: 4, gpu: 4, cpu: 4, ram: 16, base: 40, color: "linear-gradient(135deg,#0ea5e9,#0284c7)", emoji: "✈️" },
+      { name: "Starfield", genre: "RPG", min: 4, gpu: 4, cpu: 3, ram: 16, base: 45, color: "linear-gradient(135deg,#1e1b4b,#312e81)", emoji: "🚀" },
+      { name: "Alan Wake 2", genre: "Хоррор", min: 4, gpu: 4, cpu: 3, ram: 16, base: 35, color: "linear-gradient(135deg,#1c1917,#064e3b)", emoji: "🔦" },
+      { name: "Baldur's Gate 3", genre: "RPG", min: 3, gpu: 3, cpu: 3, ram: 16, base: 60, color: "linear-gradient(135deg,#78716c,#44403c)", emoji: "🐙" },
+      { name: "Call of Duty: MW3", genre: "Шутер", min: 3, gpu: 3, cpu: 3, ram: 16, base: 70, color: "linear-gradient(135deg,#3f3f46,#18181b)", emoji: "💣" },
+      { name: "Forza Horizon 5", genre: "Гонки", min: 3, gpu: 3, cpu: 3, ram: 12, base: 65, color: "linear-gradient(135deg,#dc2626,#f59e0b)", emoji: "🏎️" },
+      { name: "Hogwarts Legacy", genre: "RPG", min: 4, gpu: 4, cpu: 3, ram: 16, base: 42, color: "linear-gradient(135deg,#6d28d9,#a855f7)", emoji: "🧙" },
+      { name: "The Last of Us Part I", genre: "Экшен", min: 4, gpu: 4, cpu: 3, ram: 16, base: 48, color: "linear-gradient(135deg,#365314,#14532d)", emoji: "🍄" },
+
+      // ─── Ещё 50 игр из Steam ───
+      { name: "Counter-Strike 2", genre: "Шутер", min: 2, gpu: 2, cpu: 2, ram: 8, base: 140, color: "linear-gradient(135deg,#f59e0b,#78716c)" },
+      { name: "Dota 2", genre: "MOBA", min: 1, gpu: 1, cpu: 2, ram: 6, base: 110, color: "linear-gradient(135deg,#991b1b,#7f1d1d)" },
+      { name: "League of Legends", genre: "MOBA", min: 1, gpu: 1, cpu: 1, ram: 4, base: 140, color: "linear-gradient(135deg,#0284c7,#06b6d4)" },
+      { name: "Apex Legends", genre: "Шутер", min: 2, gpu: 2, cpu: 2, ram: 8, base: 85, color: "linear-gradient(135deg,#ef4444,#111827)" },
+      { name: "Fortnite", genre: "Королевская битва", min: 2, gpu: 2, cpu: 2, ram: 8, base: 120, color: "linear-gradient(135deg,#06b6d4,#8b5cf6)" },
+      { name: "PUBG", genre: "Королевская битва", min: 2, gpu: 2, cpu: 2, ram: 8, base: 75, color: "linear-gradient(135deg,#1e3a5f,#3b82f6)" },
+      { name: "Warzone", genre: "Шутер", min: 3, gpu: 3, cpu: 3, ram: 12, base: 70, color: "linear-gradient(135deg,#3f3f46,#18181b)" },
+      { name: "Rainbow Six Siege", genre: "Шутер", min: 2, gpu: 2, cpu: 2, ram: 8, base: 80, color: "linear-gradient(135deg,#0f766e,#1e293b)" },
+      { name: "The Division 2", genre: "Шутер", min: 3, gpu: 3, cpu: 3, ram: 8, base: 60, color: "linear-gradient(135deg,#92400e,#ef4444)" },
+      { name: "Destiny 2", genre: "Шутер", min: 2, gpu: 2, cpu: 2, ram: 8, base: 75, color: "linear-gradient(135deg,#0ea5e9,#0284c7)" },
+      { name: "Valorant", genre: "Шутер", min: 1, gpu: 1, cpu: 1, ram: 4, base: 210, color: "linear-gradient(135deg,#f43f5e,#7c3aed)" },
+      { name: "Overwatch 2", genre: "Шутер", min: 2, gpu: 2, cpu: 2, ram: 8, base: 100, color: "linear-gradient(135deg,#f97316,#eab308)" },
+      { name: "Rocket League", genre: "Гонки", min: 1, gpu: 1, cpu: 2, ram: 4, base: 130, color: "linear-gradient(135deg,#3b82f6,#8b5cf6)" },
+      { name: "NBA 2K24", genre: "Спорт", min: 2, gpu: 2, cpu: 2, ram: 8, base: 65, color: "linear-gradient(135deg,#dc2626,#92400e)" },
+      { name: "FIFA 24", genre: "Спорт", min: 2, gpu: 2, cpu: 2, ram: 8, base: 60, color: "linear-gradient(135deg,#16a34a,#0f766e)" },
+      { name: "Madden NFL 24", genre: "Спорт", min: 2, gpu: 2, cpu: 2, ram: 8, base: 55, color: "linear-gradient(135deg,#1e3a5f,#7c3aed)" },
+      { name: "UFC 4", genre: "Спорт", min: 2, gpu: 2, cpu: 2, ram: 8, base: 60, color: "linear-gradient(135deg,#78716c,#44403c)" },
+      { name: "Street Fighter 6", genre: "Файтинг", min: 3, gpu: 3, cpu: 3, ram: 8, base: 70, color: "linear-gradient(135deg,#dc2626,#f97316)" },
+      { name: "Mortal Kombat 11", genre: "Файтинг", min: 2, gpu: 2, cpu: 2, ram: 8, base: 65, color: "linear-gradient(135deg,#1c1917,#7f1d1d)" },
+      { name: "Tekken 7", genre: "Файтинг", min: 2, gpu: 2, cpu: 2, ram: 8, base: 70, color: "linear-gradient(135deg,#991b1b,#7f1d1d)" },
+      { name: "Hollow Knight", genre: "Инди", min: 1, gpu: 1, cpu: 1, ram: 4, base: 90, color: "linear-gradient(135deg,#1e293b,#334155)" },
+      { name: "Celeste", genre: "Инди", min: 1, gpu: 1, cpu: 1, ram: 2, base: 100, color: "linear-gradient(135deg,#ec4899,#8b5cf6)" },
+      { name: "Cuphead", genre: "Инди", min: 1, gpu: 1, cpu: 1, ram: 4, base: 85, color: "linear-gradient(135deg,#facc15,#f97316)" },
+      { name: "Stardew Valley", genre: "Симулятор", min: 1, gpu: 1, cpu: 1, ram: 2, base: 100, color: "linear-gradient(135deg,#84cc16,#facc15)" },
+      { name: "Terraria", genre: "Песочница", min: 1, gpu: 1, cpu: 1, ram: 4, base: 95, color: "linear-gradient(135deg,#16a34a,#15803d)" },
+      { name: "Don't Starve Together", genre: "Выживание", min: 1, gpu: 1, cpu: 1, ram: 4, base: 70, color: "linear-gradient(135deg,#365314,#14532d)" },
+      { name: "Valheim", genre: "Выживание", min: 2, gpu: 2, cpu: 2, ram: 4, base: 60, color: "linear-gradient(135deg,#0f766e,#1e293b)" },
+      { name: "Rust", genre: "Выживание", min: 2, gpu: 2, cpu: 2, ram: 12, base: 55, color: "linear-gradient(135deg,#78716c,#44403c)" },
+      { name: "Ark Survival", genre: "Выживание", min: 3, gpu: 3, cpu: 3, ram: 12, base: 45, color: "linear-gradient(135deg,#059669,#0284c7)" },
+      { name: "7 Days to Die", genre: "Выживание", min: 2, gpu: 2, cpu: 2, ram: 8, base: 50, color: "linear-gradient(135deg,#1c1917,#7f1d1d)" },
+      { name: "DayZ", genre: "Выживание", min: 2, gpu: 2, cpu: 2, ram: 8, base: 55, color: "linear-gradient(135deg,#365314,#14532d)" },
+      { name: "Project Zomboid", genre: "Выживание", min: 1, gpu: 1, cpu: 2, ram: 4, base: 60, color: "linear-gradient(135deg,#1c1917,#44403c)" },
+      { name: "Satisfactory", genre: "Симулятор", min: 2, gpu: 2, cpu: 2, ram: 8, base: 50, color: "linear-gradient(135deg,#16a34a,#ca8a04)" },
+      { name: "Factorio", genre: "Симулятор", min: 1, gpu: 1, cpu: 2, ram: 4, base: 80, color: "linear-gradient(135deg,#16a34a,#0f766e)" },
+      { name: "Cities Skylines 2", genre: "Симулятор", min: 3, gpu: 3, cpu: 3, ram: 12, base: 45, color: "linear-gradient(135deg,#0284c7,#7c3aed)" },
+      { name: "Planet Zoo", genre: "Симулятор", min: 2, gpu: 2, cpu: 2, ram: 8, base: 50, color: "linear-gradient(135deg,#059669,#16a34a)" },
+      { name: "Farming Simulator 22", genre: "Симулятор", min: 2, gpu: 2, cpu: 2, ram: 8, base: 50, color: "linear-gradient(135deg,#84cc16,#ca8a04)" },
+      { name: "Euro Truck Simulator 2", genre: "Симулятор", min: 1, gpu: 1, cpu: 1, ram: 4, base: 60, color: "linear-gradient(135deg,#0ea5e9,#3b82f6)" },
+      { name: "Microsoft Flight Simulator", genre: "Симулятор", min: 4, gpu: 4, cpu: 4, ram: 16, base: 40, color: "linear-gradient(135deg,#0ea5e9,#0284c7)" },
+      { name: "Total War: Warhammer 3", genre: "Стратегия", min: 3, gpu: 3, cpu: 3, ram: 12, base: 50, color: "linear-gradient(135deg,#991b1b,#7c3aed)" },
+      { name: "Civilization VI", genre: "Стратегия", min: 2, gpu: 2, cpu: 2, ram: 8, base: 60, color: "linear-gradient(135deg,#facc15,#f97316)" },
+      { name: "Age of Empires IV", genre: "Стратегия", min: 2, gpu: 2, cpu: 2, ram: 8, base: 65, color: "linear-gradient(135deg,#92400e,#78716c)" },
+      { name: "StarCraft 2", genre: "Стратегия", min: 1, gpu: 1, cpu: 1, ram: 4, base: 100, color: "linear-gradient(135deg,#1e3a5f,#7c3aed)" },
+      { name: "Heroes of Might and Magic 3", genre: "Стратегия", min: 1, gpu: 1, cpu: 1, ram: 1, base: 80, color: "linear-gradient(135deg,#92400e,#78716c)" },
+      { name: "XCOM 2", genre: "Стратегия", min: 2, gpu: 2, cpu: 2, ram: 8, base: 55, color: "linear-gradient(135deg,#1e293b,#334155)" },
+      { name: "Baldur's Gate 3", genre: "RPG", min: 3, gpu: 3, cpu: 3, ram: 16, base: 60, color: "linear-gradient(135deg,#78716c,#44403c)" },
+      { name: "Divinity: Original Sin 2", genre: "RPG", min: 2, gpu: 2, cpu: 2, ram: 8, base: 60, color: "linear-gradient(135deg,#0f766e,#1e293b)" },
+      { name: "Pillars of Eternity 2", genre: "RPG", min: 2, gpu: 2, cpu: 2, ram: 8, base: 55, color: "linear-gradient(135deg,#92400e,#78716c)" },
+      { name: "Disco Elysium", genre: "RPG", min: 1, gpu: 1, cpu: 1, ram: 4, base: 70, color: "linear-gradient(135deg,#facc15,#db2777)" },
+      { name: "Night in the Woods", genre: "Приключение", min: 1, gpu: 1, cpu: 1, ram: 4, base: 60, color: "linear-gradient(135deg,#6d28d9,#a855f7)" },
+    ];
+
+    const power = { low: 1, mid: 2, high: 3, ultra: 4 };
+    let currentFilter = "all";
+
+    const $ = id => document.getElementById(id);
+
+    // ─── Mode Toggle ───
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const mode = btn.dataset.mode;
+        $("selectMode").style.display = mode === "select" ? "grid" : "none";
+        $("customMode").style.display = mode === "custom" ? "grid" : "none";
+      });
+    });
+
+    // ─── Parse Custom GPU/CPU ───
+    function parseGPUPower(text) {
+      const t = text.toLowerCase();
+      if (t.match(/4090|4080|7900xtx|7900xtx|rtx\s*4090|rtx\s*4080/)) return "ultra";
+      if (t.match(/4070\s*t|4070\s*ti|7800|7900\s*gs|rtx\s*4070|rx\s*7800/)) return "ultra";
+      if (t.match(/4060\s*t|4060|3080|3080ti|7700|rtx\s*4060|rtx\s*3080|rx\s*7700/)) return "high";
+      if (t.match(/3070|3070ti|6800|6800xt|7600|rx\s*6800|rx\s*6800xt|rtx\s*3070/)) return "high";
+      if (t.match(/3060|6600|6600xt|4050|rtx\s*3060|rx\s*6600/)) return "high";
+      if (t.match(/1660|1650|1650s|5500|5500xt|rx\s*5500|gtx\s*1660/)) return "mid";
+      if (t.match(/1080|1070|1070ti|1060|580|590|rx\s*580|rx\s*590|gtx\s*1080|gtx\s*1060/)) return "mid";
+      if (t.match(/570|570x|560|rx\s*560|gtx\s*1050|gtx\s*1650/)) return "low";
+      if (t.match(/uhd|iris\s*xe|intel\s*graphics|radeon\s*graphics| Vega\s*8|Vega\s*10/)) return "low";
+      if (t.match(/gtx\s*1050|gtx\s*1630/)) return "low";
+      return "mid";
+    }
+
+    function parseCPUPower(text) {
+      const t = text.toLowerCase();
+      if (t.match(/i9|ryzen\s*9|5900x|5950x|7900x|7950x|6900x|6950x|7980x|7990x/)) return "ultra";
+      if (t.match(/i7|ryzen\s*7|5800x|5800x3d|7700x|7800x3d|6800x/)) return "high";
+      if (t.match(/i5|ryzen\s*5|5600|5600x|5600x3d|7600|6600|3600|3600x/)) return "mid";
+      if (t.match(/i3|ryzen\s*3|3100|3300x|2200g|3200g/)) return "low";
+      return "mid";
+    }
+
+    function calculateGame(game) {
+      const mode = document.querySelector(".mode-btn.active").dataset.mode;
+      let cpu, gpu, ram, resolution;
+
+      if (mode === "custom") {
+        const cpuText = $("cpuCustom").value || "i5";
+        const gpuText = $("gpuCustom").value || "gtx 1660";
+        ram = Math.max(4, Math.min(128, Number($("ramCustom").value) || 16));
+        resolution = Number($("resolutionCustom").value);
+        cpu = parseCPUPower(cpuText);
+        gpu = parseGPUPower(gpuText);
+      } else {
+        cpu = power[$("cpu").value];
+        gpu = power[$("gpu").value];
+        ram = Number($("ram").value);
+        resolution = Number($("resolution").value);
+      }
+
+      const score = Math.min(cpu / game.cpu, gpu / game.gpu, ram / game.ram);
+      let status = score >= 1.18 ? "good" : score >= .82 ? "mid" : "bad";
+      let fps = Math.round(game.base * Math.min(1.3, Math.max(.35, score)) * (resolution === 2160 ? .55 : resolution === 1440 ? .78 : 1));
+      let settings = status === "good" ? "Высокие" : status === "mid" ? "Средние" : "Низкие";
+
+      return { ...game, status, fps: Math.max(18, fps), settings };
+    }
+
+    function renderResults() {
+      const searchQuery = ($("searchInput")?.value || "").toLowerCase().trim();
+      let computed = games.map(calculateGame)
+        .filter(g => g.status !== "bad" || currentFilter === "all")
+        .filter(g => currentFilter === "all" || g.status === currentFilter);
+
+      // Filter by search
+      if (searchQuery) {
+        computed = computed.filter(g =>
+          g.name.toLowerCase().includes(searchQuery) ||
+          g.genre.toLowerCase().includes(searchQuery)
+        );
+      }
+
+      // Apply saved ratings
+      computed.forEach(game => {
+        game.userRating = userRatings[game.name] || 0;
+        game.rating = (Math.random() * 2 + 3).toFixed(1); // Simulated community rating
+      });
+
+      computed.sort((a,b) => b.fps - a.fps);
+
+      // FPS color coding
+      function getFpsColor(fps) {
+        if (fps >= 60) return "var(--green)";
+        if (fps >= 30) return "var(--yellow)";
+        return "var(--red)";
+      }
+
+      $("gameGrid").innerHTML = computed.length ? computed.map((game, i) => `
+        <article class="game-card" style="--i:${i}">
+          <div class="cover" style="background:${game.color}">
+            <span class="game-title">${game.name}</span>
+            <span class="game-genre">${game.genre}</span>
+            <span class="game-rating">⭐ ${game.rating || '—'}</span>
+            <button class="favorite-btn ${favorites.includes(game.name) ? 'active' : ''}" onclick="toggleFavorite('${game.name}')">
+              ${favorites.includes(game.name) ? '❤️' : '🤍'}
+            </button>
+          </div>
+          <div class="game-info">
+            <h3>${game.name}</h3>
+            <p>Рекомендуемые настройки: <b>${game.settings}</b></p>
+            <div class="game-meta">
+              <span class="status ${game.status}">
+                ${game.status === "good" ? "● Отлично пойдёт" : game.status === "mid" ? "● Запустится" : "● Слабая совместимость"}
+              </span>
+              <span class="fps" style="color:${getFpsColor(game.fps)}">~${game.fps} FPS</span>
+            </div>
+            <div class="game-rating-bar" style="margin-top:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-bottom:4px;">
+                <span>Ваша оценка:</span>
+                <span id="rating-${game.name.replace(/\s/g, '')}">${game.userRating || 'Не оценено'}</span>
+              </div>
+              <div style="display:flex;gap:4px;">
+                ${[1,2,3,4,5].map(star => `
+                  <button onclick="rateGame('${game.name}', ${star})" style="
+                    background: none;
+                    border: none;
+                    font-size: 1.2rem;
+                    cursor: pointer;
+                    color: ${star <= (game.userRating || 0) ? '#fbbf24' : '#333'};
+                    transition: transform .2s;
+                  " onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'">
+                    ⭐
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join("") : `<div class="empty">Ничего не найдено. Попробуй другой запрос или более мощные характеристики.</div>`;
+
+      const total = games.map(calculateGame).filter(g => g.status !== "bad").length;
+      $("resultSubtitle").textContent = searchQuery
+        ? `Найдено по запросу "${searchQuery}": ${computed.length} из ${total} подходящих`
+        : `Найдено подходящих игр: ${total} из ${games.length}`;
+
+      // Save to localStorage
+      savePCSpecs();
+    }
+
+    // ─── Search ───
+    $("searchInput")?.addEventListener("input", () => {
+      if ($("results").classList.contains("show")) renderResults();
+    });
+
+    // ─── Share ───
+    $("shareBtn")?.addEventListener("click", () => {
+      const computed = games.map(calculateGame)
+        .filter(g => g.status !== "bad")
+        .sort((a,b) => b.fps - a.fps);
+
+      const text = computed.map(g =>
+        `🎮 ${g.name} — ~${g.fps} FPS (${g.settings})`
+      ).join("\n");
+
+      const shareText = `🖥️ Мой ПК: ${$("cpu").options[$("cpu").selectedIndex].text} | ${$("gpu").options[$("gpu").selectedIndex].text} | ${$("ram").value} ГБ\n\n🎮 Игры которые потянет:\n\n${text}`;
+
+      navigator.clipboard.writeText(shareText).then(() => {
+        $("toast").textContent = "📋 Скопировано в буфер обмена!";
+        $("toast").classList.add("show");
+        setTimeout(() => {
+          $("toast").classList.remove("show");
+          $("toast").textContent = "Результаты обновлены — удачной игры!";
+        }, 2500);
+      });
+    });
+
+    // ─── Save/Load PC Specs ───
+    function savePCSpecs() {
+      const mode = document.querySelector(".mode-btn.active").dataset.mode;
+      const specs = {};
+      if (mode === "custom") {
+        specs.mode = "custom";
+        specs.cpuCustom = $("cpuCustom").value;
+        specs.gpuCustom = $("gpuCustom").value;
+        specs.ramCustom = $("ramCustom").value;
+        specs.resolutionCustom = $("resolutionCustom").value;
+      } else {
+        specs.mode = "select";
+        specs.cpu = $("cpu").value;
+        specs.gpu = $("gpu").value;
+        specs.ram = $("ram").value;
+        specs.resolution = $("resolution").value;
+      }
+      localStorage.setItem("cristalpc_specs", JSON.stringify(specs));
+    }
+
+    function loadPCSpecs() {
+      const saved = localStorage.getItem("cristalpc_specs");
+      if (!saved) return;
+      try {
+        const specs = JSON.parse(saved);
+        if (specs.mode === "custom") {
+          document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+          document.querySelector('.mode-btn[data-mode="custom"]').classList.add("active");
+          $("selectMode").style.display = "none";
+          $("customMode").style.display = "grid";
+          if (specs.cpuCustom) $("cpuCustom").value = specs.cpuCustom;
+          if (specs.gpuCustom) $("gpuCustom").value = specs.gpuCustom;
+          if (specs.ramCustom) $("ramCustom").value = specs.ramCustom;
+          if (specs.resolutionCustom) $("resolutionCustom").value = specs.resolutionCustom;
+        } else {
+          document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+          document.querySelector('.mode-btn[data-mode="select"]').classList.add("active");
+          $("selectMode").style.display = "grid";
+          $("customMode").style.display = "none";
+          if (specs.cpu) $("cpu").value = specs.cpu;
+          if (specs.gpu) $("gpu").value = specs.gpu;
+          if (specs.ram) $("ram").value = specs.ram;
+          if (specs.resolution) $("resolution").value = specs.resolution;
+        }
+      } catch(e) {}
+    }
+
+    // ─── Favorites & Ratings ───
+    let favorites = JSON.parse(localStorage.getItem("cristalpc_favorites") || "[]");
+    let userRatings = JSON.parse(localStorage.getItem("cristalpc_ratings") || "{}");
+
+    function toggleFavorite(gameName) {
+      const idx = favorites.indexOf(gameName);
+      if (idx > -1) {
+        favorites.splice(idx, 1);
+      } else {
+        favorites.push(gameName);
+      }
+      localStorage.setItem("cristalpc_favorites", JSON.stringify(favorites));
+      renderResults();
+    }
+
+    function rateGame(gameName, rating) {
+      userRatings[gameName] = rating;
+      localStorage.setItem("cristalpc_ratings", JSON.stringify(userRatings));
+      
+      // Update XP
+      let xp = parseInt(localStorage.getItem("cristalpc_xp") || "0");
+      xp += rating * 10;
+      localStorage.setItem("cristalpc_xp", xp.toString());
+      updateUserLevel(xp);
+      
+      renderResults();
+      showToast(`⭐ Вы оценили ${gameName} на ${rating} звёзд!`);
+    }
+
+    function updateUserLevel(xp) {
+      const levels = [
+        { xp: 0, title: "Новичок" },
+        { xp: 100, title: "Игрок" },
+        { xp: 300, title: "Опытный" },
+        { xp: 600, title: "Продвинутый" },
+        { xp: 1000, title: "Мастер" },
+        { xp: 2000, title: "Легенда" },
+      ];
+      
+      let currentLevel = levels[0];
+      for (const level of levels) {
+        if (xp >= level.xp) currentLevel = level;
+      }
+      
+      $("userName").textContent = localStorage.getItem("cristalpc_username") || "Игрок";
+      document.querySelector(".user-level").textContent = `Ур. ${levels.indexOf(currentLevel) + 1} • ${currentLevel.title} • ${xp} XP`;
+    }
+
+    // Load saved data
+    const savedUsername = localStorage.getItem("cristalpc_username");
+    if (savedUsername) {
+      $("userName").textContent = savedUsername;
+    }
+    const savedXP = parseInt(localStorage.getItem("cristalpc_xp") || "0");
+    updateUserLevel(savedXP);
+
+    // Username change
+    $("userProfile").addEventListener("click", () => {
+      const newName = prompt("Введите ваше имя:", $("userName").textContent);
+      if (newName && newName.trim()) {
+        localStorage.setItem("cristalpc_username", newName.trim());
+        $("userName").textContent = newName.trim();
+        showToast("✅ Имя обновлено!");
+      }
+    });
+
+    $("checkBtn").addEventListener("click", () => {
+      const loader = $("loader");
+      const bar = $("loaderBar");
+      const barWrap = $("loaderBarWrap");
+      const percent = $("loaderPercent");
+      const scanner = $("scannerLine");
+      const decodeTitle = $("decodeTitle");
+      const lines = document.querySelectorAll(".loader-line");
+      const specs = [
+        { el: $("specCpu"), val: $("specCpuVal"), text: $("cpu").options[$("cpu").selectedIndex].text },
+        { el: $("specGpu"), val: $("specGpuVal"), text: $("gpu").options[$("gpu").selectedIndex].text },
+        { el: $("specRam"), val: $("specRamVal"), text: $("ram").value + " ГБ" },
+        { el: $("specRes"), val: $("specResVal"), text: $("resolution").options[$("resolution").selectedIndex].text.split(" ")[0] },
+      ];
+
+      // If custom mode, use custom values
+      const mode = document.querySelector(".mode-btn.active").dataset.mode;
+      if (mode === "custom") {
+        specs[0].text = $("cpuCustom").value || "Не указано";
+        specs[1].text = $("gpuCustom").value || "Не указано";
+        specs[2].text = ($("ramCustom").value || "16") + " ГБ";
+        specs[3].text = $("resolutionCustom").options[$("resolutionCustom").selectedIndex].text.split(" ")[0];
+      }
+
+      loader.classList.add("show");
+      bar.style.width = "0%";
+      barWrap.classList.remove("show");
+      percent.textContent = "";
+      scanner.classList.remove("active");
+      lines.forEach(l => l.classList.remove("done"));
+      specs.forEach(s => { s.el.classList.remove("show"); s.val.textContent = ""; });
+      decodeTitle.textContent = "CristalPC";
+
+      // Phase 1: Decode title animation
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*";
+      let decodeInterval;
+      let decodeStep = 0;
+      const decodeTexts = ["CristalPC", "СКАНИРОВАНИЕ...", "АНАЛИЗ ПК...", "ПОДБОР ИГР"];
+
+      decodeInterval = setInterval(() => {
+        decodeStep++;
+        if (decodeStep <= decodeTexts.length) {
+          decodeTitle.textContent = decodeTexts[decodeStep - 1];
+          // Glitch effect
+          decodeTitle.style.animation = "none";
+          decodeTitle.offsetHeight; // force reflow
+          decodeTitle.style.animation = "";
+        }
+        if (decodeStep > decodeTexts.length) {
+          clearInterval(decodeInterval);
+          startSpecReveal();
+        }
+      }, 500);
+
+      function startSpecReveal() {
+        scanner.classList.add("active");
+        barWrap.classList.add("show");
+
+        let specIndex = 0;
+        function revealNextSpec() {
+          if (specIndex >= specs.length) {
+            setTimeout(startProgress, 600);
+            return;
+          }
+          const spec = specs[specIndex];
+          spec.el.classList.add("show");
+          decodeCharAnimation(spec.val, spec.text, () => {
+            specIndex++;
+            setTimeout(revealNextSpec, 300);
+          });
+        }
+        revealNextSpec();
+      }
+
+      function decodeCharAnimation(element, targetText, onComplete) {
+        let iteration = 0;
+        const maxIterations = 15;
+        const interval = setInterval(() => {
+          let display = "";
+          for (let i = 0; i < targetText.length; i++) {
+            if (targetText[i] === " ") {
+              display += " ";
+            } else if (i < (targetText.length * iteration / maxIterations)) {
+              display += targetText[i];
+            } else {
+              display += chars[Math.floor(Math.random() * chars.length)];
+            }
+          }
+          element.textContent = display;
+          iteration++;
+          if (iteration > maxIterations) {
+            clearInterval(interval);
+            element.textContent = targetText;
+            onComplete();
+          }
+        }, 50);
+      }
+
+      function startProgress() {
+        const steps = [
+          { pct: 14, text: "Чтение компонентов ПК...", line: 1 },
+          { pct: 28, text: "Анализ видеокарты...", line: 2 },
+          { pct: 42, text: "Анализ процессора...", line: 3 },
+          { pct: 57, text: "Проверка оперативной памяти...", line: 4 },
+          { pct: 71, text: "Сравнение с базой игр...", line: 5 },
+          { pct: 85, text: "Расчёт производительности...", line: 6 },
+          { pct: 100, text: "Готово!", line: 7 },
+        ];
+
+        let i = 0;
+        function nextStep() {
+          if (i >= steps.length) {
+            setTimeout(() => {
+              loader.classList.remove("show");
+              $("results").classList.add("show");
+              renderResults();
+              $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+              $("toast").classList.add("show");
+              setTimeout(() => $("toast").classList.remove("show"), 2800);
+            }, 400);
+            return;
+          }
+          const s = steps[i];
+          bar.style.width = s.pct + "%";
+          percent.textContent = s.pct + "%";
+          if (s.line) lines[s.line - 1].classList.add("done");
+          i++;
+          setTimeout(nextStep, 350 + Math.random() * 250);
+        }
+        setTimeout(nextStep, 300);
+      }
+    });
+
+    document.querySelectorAll(".filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderResults();
+      });
+    });
+
+    $("demoBtn").addEventListener("click", () => {
+      // Switch to select mode
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      document.querySelector('.mode-btn[data-mode="select"]').classList.add("active");
+      $("selectMode").style.display = "grid";
+      $("customMode").style.display = "none";
+
+      $("cpu").value = "high";
+      $("gpu").value = "high";
+      $("ram").value = "16";
+      $("resolution").value = "1080";
+      savePCSpecs();
+      $("checkBtn").click();
+    });
+
+    // Close loader on Escape
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") $("loader").classList.remove("show");
+    });
+
+    // ─── Night Forest Sounds (Web Audio API) ───
+    let audioCtx = null;
+    let isPlaying = false;
+    let activeNodes = [];
+
+    function createNoise(duration) {
+      const bufferSize = audioCtx.sampleRate * duration;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      return buffer;
+    }
+
+    function startForestSounds() {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      // 1. Wind (filtered noise)
+      const windNoise = audioCtx.createBufferSource();
+      windNoise.buffer = createNoise(4);
+      windNoise.loop = true;
+      const windFilter = audioCtx.createBiquadFilter();
+      windFilter.type = "lowpass";
+      windFilter.frequency.value = 400;
+      windFilter.Q.value = 1;
+      const windGain = audioCtx.createGain();
+      windGain.gain.value = 0.08;
+      windNoise.connect(windFilter);
+      windFilter.connect(windGain);
+      windGain.connect(audioCtx.destination);
+      windNoise.start();
+      activeNodes.push(windNoise);
+
+      // 2. Distant wind gusts (more natural than crickets)
+      function windGust() {
+        if (!isPlaying) return;
+        const bufSize = audioCtx.sampleRate * 2;
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 200 + Math.random() * 300;
+        filter.Q.value = 0.5;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.04, audioCtx.currentTime + 0.5);
+        gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 2);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start();
+        setTimeout(windGust, 6000 + Math.random() * 10000);
+      }
+      windGust();
+
+      // 3. Distant owl-like hoot
+      function owlHoot() {
+        if (!isPlaying) return;
+        const osc = audioCtx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.value = 600;
+        osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.3);
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0;
+        gain.gain.setValueAtTime(0, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.04, audioCtx.currentTime + 0.05);
+        gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.4);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.5);
+        setTimeout(owlHoot, 8000 + Math.random() * 15000);
+      }
+      owlHoot();
+
+      // 4. Ambient low drone
+      const drone = audioCtx.createOscillator();
+      drone.type = "sine";
+      drone.frequency.value = 55;
+      const droneGain = audioCtx.createGain();
+      droneGain.gain.value = 0.02;
+      drone.connect(droneGain);
+      droneGain.connect(audioCtx.destination);
+      drone.start();
+      activeNodes.push(drone);
+    }
+
+    function stopForestSounds() {
+      if (audioCtx) {
+        activeNodes.forEach(node => { try { if (node.stop) node.stop(); node.disconnect(); } catch(e) {} });
+        activeNodes = [];
+        try { audioCtx.close(); } catch(e) {}
+        audioCtx = null;
+      }
+    }
+
+    const soundControl = $("soundControl");
+    let soundStarted = false;
+
+    soundControl.addEventListener("click", async () => {
+      isPlaying = !isPlaying;
+      if (isPlaying) {
+        try {
+          if (!audioCtx || audioCtx.state === "closed") {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === "suspended") {
+            await audioCtx.resume();
+          }
+          startForestSounds();
+          soundControl.classList.add("playing");
+          soundStarted = true;
+        } catch (e) {
+          console.error("Audio error:", e);
+          isPlaying = false;
+          soundControl.classList.remove("playing");
+          alert("Не удалось запустить звуки. Попробуйте обновить страницу и нажать ещё раз.");
+        }
+      } else {
+        stopForestSounds();
+        soundControl.classList.remove("playing");
+      }
+    });
+
+    // ─── Background Music (Ambient Pads) ───
+    let musicCtx = null;
+    let musicPlaying = false;
+    let musicNodes = [];
+    let musicInterval = null;
+
+    function startMusic() {
+      if (musicCtx) {
+        if (musicCtx.state === "suspended") musicCtx.resume();
+        return;
+      }
+      musicCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      const masterGain = musicCtx.createGain();
+      masterGain.gain.value = 1.0;
+      masterGain.connect(musicCtx.destination);
+
+      // Pentatonic scale
+      const scale = [130.81, 146.83, 164.81, 196.00, 220.00, 261.63, 293.66, 329.63, 392.00, 440.00];
+
+      // Deep bass drone
+      const bass = musicCtx.createOscillator();
+      bass.type = "sine";
+      bass.frequency.value = 55;
+      const bassGain = musicCtx.createGain();
+      bassGain.gain.value = 0.15;
+      bass.connect(bassGain);
+      bassGain.connect(masterGain);
+      bass.start();
+      musicNodes.push(bass);
+
+      // Warm pad
+      function createWarmPad(freq) {
+        const osc1 = musicCtx.createOscillator();
+        osc1.type = "triangle";
+        osc1.frequency.value = freq;
+        const osc2 = musicCtx.createOscillator();
+        osc2.type = "triangle";
+        osc2.frequency.value = freq * 1.005;
+        const gain = musicCtx.createGain();
+        gain.gain.value = 0.1;
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(masterGain);
+        osc1.start();
+        osc2.start();
+        musicNodes.push(osc1, osc2);
+      }
+      createWarmPad(261.63);
+      createWarmPad(329.63);
+      createWarmPad(392.00);
+
+      // Play melody notes
+      function playNote() {
+        if (!musicPlaying) return;
+        const note = scale[Math.floor(Math.random() * scale.length)];
+        const osc = musicCtx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.value = note;
+        const gain = musicCtx.createGain();
+        gain.gain.setValueAtTime(0, musicCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.2, musicCtx.currentTime + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, musicCtx.currentTime + 2.5);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start();
+        osc.stop(musicCtx.currentTime + 3);
+      }
+      // Play initial notes
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => playNote(), i * 600);
+      }
+      musicInterval = setInterval(playNote, 1500 + Math.random() * 1000);
+    }
+
+    function stopMusic() {
+      if (musicInterval) { clearInterval(musicInterval); musicInterval = null; }
+      musicNodes.forEach(node => { try { if (node.stop) node.stop(); node.disconnect(); } catch(e) {} });
+      musicNodes = [];
+      if (musicCtx) { try { musicCtx.close(); } catch(e) {} musicCtx = null; }
+      musicPlaying = false;
+    }
+
+    const musicControl = $("musicControl");
+    musicControl.addEventListener("click", async () => {
+      musicPlaying = !musicPlaying;
+      if (musicPlaying) {
+        try {
+          if (!musicCtx || musicCtx.state === "closed") {
+            musicCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (musicCtx.state === "suspended") {
+            await musicCtx.resume();
+          }
+          startMusic();
+          musicControl.classList.add("playing");
+        } catch (e) {
+          console.error("Music error:", e);
+          musicPlaying = false;
+          musicControl.classList.remove("playing");
+        }
+      } else {
+        stopMusic();
+        musicControl.classList.remove("playing");
+      }
+    });
+
+    // ─── Code Protection ───
+    // Блокировка правой кнопки мыши
+    document.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      showToast("🔒 Просмотр исходного кода недоступен");
+    });
+
+    // Блокировка горячих клавиш
+    document.addEventListener("keydown", (e) => {
+      // F12
+      if (e.key === "F12") {
+        e.preventDefault();
+        showToast("🔒 DevTools недоступен");
+        return false;
+      }
+      // Ctrl+Shift+I (DevTools)
+      if (e.ctrlKey && e.shiftKey && e.key === "I") {
+        e.preventDefault();
+        showToast("🔒 DevTools недоступен");
+        return false;
+      }
+      // Ctrl+Shift+J (Console)
+      if (e.ctrlKey && e.shiftKey && e.key === "J") {
+        e.preventDefault();
+        showToast("🔒 Console недоступен");
+        return false;
+      }
+      // Ctrl+Shift+C (Inspector)
+      if (e.ctrlKey && e.shiftKey && e.key === "C") {
+        e.preventDefault();
+        showToast("🔒 Inspector недоступен");
+        return false;
+      }
+      // Ctrl+U (View Source)
+      if (e.ctrlKey && e.key === "u") {
+        e.preventDefault();
+        showToast("🔒 Просмотр исходного кода недоступен");
+        return false;
+      }
+      // Ctrl+S (Save Page)
+      if (e.ctrlKey && e.key === "s") {
+        e.preventDefault();
+        showToast("🔒 Сохранение страницы недоступно");
+        return false;
+      }
+      // Ctrl+Shift+S (Save As)
+      if (e.ctrlKey && e.shiftKey && e.key === "S") {
+        e.preventDefault();
+        showToast("🔒 Сохранение страницы недоступно");
+        return false;
+      }
+    });
+
+    // Блокировка drag & drop
+    document.addEventListener("dragstart", (e) => e.preventDefault());
+
+    // Блокировка DevTools detection (basic)
+    (function() {
+      const element = new Image();
+      Object.defineProperty(element, 'id', {
+        get: function() {
+          showToast("🔒 DevTools обнаружен!");
+          return '';
+        }
+      });
+      setInterval(function() {
+        debugger;
+      }, 1000);
+    })();
+
+    // Toast notification helper
+    function showToast(message) {
+      const toast = $("toast");
+      if (toast) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => {
+          toast.classList.remove("show");
+          toast.textContent = "Результаты обновлены — удачной игры!";
+        }, 2500);
+      }
+    }
+  </script>
+</body>
+</html>
